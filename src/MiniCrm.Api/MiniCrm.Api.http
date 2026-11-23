@@ -35,3 +35,21 @@ GET {{baseUrl}}/api/customers/0
 
 ### 8. Danh sách
 GET {{baseUrl}}/api/customers
+
+### 9. seed customer data
+POST {{baseUrl}}/dev/queries/seed
+
+### 10. count customer using includeAll
+GET {{baseUrl}}/dev/queries/include
+
+### 11. count customer using projection
+GET {{baseUrl}}/dev/queries/projection
+
+### 12. client evaluation
+GET {{baseUrl}}/dev/queries/client-eval
+
+### 13. N+1 query
+GET {{baseUrl}}/dev/queries/n-plus-one
+
+### 14. AsNoTracking
+GET {{baseUrl}}/dev/queries/tracking

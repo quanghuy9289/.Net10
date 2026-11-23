@@ -20,6 +20,7 @@ Hiện tại: Tuần 2, Ngày 6
 - Ngày 15 — Testing ASP.NET Core
 - Ngày 16 — DbContext & code-first
 - Ngày 17 — Migrations
+- Ngày 18 — Query: những chỗ EF6 và EF Core khác nhau nhất
 
 ## Câu hỏi còn treo
 (những chỗ chưa hiểu, chưa giải quyết)
@@ -154,6 +155,9 @@ Middleware trong .NET 10 được nạp vào theo thứ tự `búp bê Nga` (A�
 | Add migration | Add-Migration của EF6 cần kết nối DB | migrations add không cần DB | Add migration offline được |
 | Migrate khi start app | CreateDatabaseIfNotExists / MigrateDatabaseToLatestVersion (initializer chạy ngầm) | EnsureCreated() / Migrate() gọi tường minh | Không còn chuyện DB tự thay đổi khi app khởi động |
 | sql script | Script SQL viết tay gửi DBA | migrations script --idempotent hoặc bundle | Script được sinh từ code, chạy lại an toàn |
+| Lazy loading | EF 6 mặc định bật (EDMX) | EF Core mặc định tắt |EF Core phải tường minh load navigation property|
+| Gặp method C# không dịch được trong Where | Throw NotSupportedException ("LINQ to Entities does not recognize the method…") | Throw InvalidOperationException ("could not be translated") | EF Core 1.x – 2.x Âm thầm client-evaluate: kéo dữ liệu về rồi lọc trong RAM, chỉ log một warning |
+
 
 
 ## C# hiện đại

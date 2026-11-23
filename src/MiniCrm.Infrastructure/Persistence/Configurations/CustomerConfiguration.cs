@@ -22,7 +22,7 @@ internal sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
             .HasForeignKey(n => n.CustomerId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasMany<Note>()
+        builder.HasMany(c => c.Notes)
             .WithOne()
             .HasForeignKey(n => n.CustomerId)
             .OnDelete(DeleteBehavior.Cascade);
