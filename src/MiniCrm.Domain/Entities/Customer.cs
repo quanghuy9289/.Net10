@@ -1,22 +1,27 @@
+using MiniCrm.Domain.Abstractions;
 using MiniCrm.Domain.Validation;
 
 namespace MiniCrm.Domain.Entities;
 
-public sealed class Customer
+public sealed class Customer : IAuditable
 {
     public Guid Id { get; init; } = Guid.CreateVersion7();
     public required string Name { get; set; }
     public required string Email { get; set; }
     public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? UpdatedAt { get; set; }
-    public DateOnly? FirstContactedAt { get; init; }
     public bool IsActive { get; set; } = true;
+    public byte[] RowVersion { get; set; } = [];
 
     private readonly List<Contact> _contacts = [];
     public IReadOnlyList<Contact> Contacts => _contacts;
 
     private readonly List<Note> _notes = [];
     public IReadOnlyList<Note> Notes => _notes;
+
+    public void Rename(string name) => Name = name;
+    public void ChangeEmail(string email) => Email = email;
+    public void Deactivate() => IsActive = false;
 
     public IReadOnlyList<ValidationError> AddContacts(List<Contact> contacts)
     {

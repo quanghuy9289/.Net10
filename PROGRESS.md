@@ -21,6 +21,7 @@ Hiện tại: Tuần 2, Ngày 6
 - Ngày 16 — DbContext & code-first
 - Ngày 17 — Migrations
 - Ngày 18 — Query: những chỗ EF6 và EF Core khác nhau nhất
+- Ngày 19 — Change tracking, transaction, concurrency
 
 ## Câu hỏi còn treo
 (những chỗ chưa hiểu, chưa giải quyết)

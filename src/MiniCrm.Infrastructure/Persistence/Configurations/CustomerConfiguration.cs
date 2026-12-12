@@ -14,6 +14,8 @@ internal sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.HasIndex(c => c.Email).IsUnique();
 
         builder.Property(c => c.CreatedAt);
+        builder.Property(c => c.UpdatedAt);
+        builder.Property(c => c.RowVersion).IsRowVersion();
 
         // Configure the relationship between Customer and Contact 
         // 1-to-many that don't need navigational properties in the entities

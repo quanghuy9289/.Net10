@@ -71,9 +71,6 @@ namespace MiniCrm.Infrastructure.Persistence.Migrations
                         .HasMaxLength(320)
                         .HasColumnType("nvarchar(320)");
 
-                    b.Property<DateOnly?>("FirstContactedAt")
-                        .HasColumnType("date");
-
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -81,6 +78,12 @@ namespace MiniCrm.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("datetimeoffset");
@@ -99,7 +102,8 @@ namespace MiniCrm.Infrastructure.Persistence.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 11, 21, 10, 41, 49, 905, DateTimeKind.Unspecified).AddTicks(9413), new TimeSpan(0, 0, 0, 0, 0)),
                             Email = "contact@acme.test",
                             IsActive = true,
-                            Name = "Acme Corp"
+                            Name = "Acme Corp",
+                            RowVersion = new byte[0]
                         });
                 });
 
@@ -144,7 +148,7 @@ namespace MiniCrm.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("MiniCrm.Domain.Entities.Note", b =>
                 {
                     b.HasOne("MiniCrm.Domain.Entities.Customer", null)
-                        .WithMany()
+                        .WithMany("Notes")
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -153,6 +157,8 @@ namespace MiniCrm.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("MiniCrm.Domain.Entities.Customer", b =>
                 {
                     b.Navigation("Contacts");
+
+                    b.Navigation("Notes");
                 });
 #pragma warning restore 612, 618
         }

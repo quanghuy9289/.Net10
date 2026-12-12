@@ -59,21 +59,18 @@ public static class CustomerMappings
         Email = c.Email,
         IsActive = c.IsActive,
         CreatedAt = c.CreatedAt,
-        FirstContactedAt = c.FirstContactedAt,
     };
 
     public static Customer ToDomain(this CreateCustomerRequest request) => new ()
     {
         Name = request.Name,
         Email = request.Email,
-        FirstContactedAt = request.FirstContactedAt,
     };
 
     public static Customer ToDomain(this UpdateCustomerRequest request) => new ()
     {
         Name = request.Name,
         Email = request.Email,
-        FirstContactedAt = request.FirstContactedAt,
         IsActive = request.IsActive,
         UpdatedAt = DateTimeOffset.UtcNow,
     };

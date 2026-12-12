@@ -10,7 +10,7 @@ static void SoSanh(string label, object a, object b)
     Console.WriteLine($"  ToString(a)        : {a}");
 }
 
-var customer1 = new CustomerRecord(Guid.NewGuid(), "John Doe", "john.doe@example.com", DateTime.UtcNow, true, Contacts: [new Contact { Id = 1, Value = "contact1@example.com", Type = ContactType.Email }]);
+var customer1 = new CustomerRecord(Guid.NewGuid(), "John Doe", "john.doe@example.com", DateTime.UtcNow, true, Contacts: [new Contact { Id = new Guid(), Value = "contact1@example.com", Type = ContactType.Email }]);
 var customer2 = new CustomerRecord(customer1.Id, "John Doe", "john.doe@example.com", customer1.CreatedAt, customer1.IsActive, Contacts: customer1.Contacts);
 
 SoSanh("record", customer1, customer2);
@@ -43,6 +43,6 @@ Console.WriteLine($" HashSet.Count : {new HashSet<Customer> { c1, c2 }.Count}");
 
 // with record, we can use with expression to create a new instance with modified properties
 var customer3 = customer1 with { Name = "Nguyen Van A" };
-customer3.Contacts.Add(new Contact { Id = 2, Value = "contact3@example.com", Type = ContactType.Email });
+//customer3.Contacts.Add(new Contact { Id = 2, Value = "contact3@example.com", Type = ContactType.Email });
 SoSanh("record with", customer1, customer3);
 
