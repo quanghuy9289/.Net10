@@ -5,7 +5,8 @@ namespace MiniCrm.Domain.Entities;
 
 public sealed class Customer : IAuditable
 {
-    public Guid Id { get; init; } = Guid.CreateVersion7();
+    // 0 = chưa lưu; SQL Server sinh giá trị (IDENTITY), InMemoryCustomerRepository tự cấp khi Add
+    public int Id { get; set; }
     public required string Name { get; set; }
     public required string Email { get; set; }
     public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;

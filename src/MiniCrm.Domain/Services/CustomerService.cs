@@ -12,7 +12,7 @@ public sealed class CustomerService(ICustomerRepository customerRepository, IEnu
     private readonly IEnumerable<ICustomerValidator> _customerValidators = customerValidators;
 
 
-    public async Task<Result<Customer>> GetCustomerByIdAsync(Guid id, CancellationToken cancellationToken)
+    public async Task<Result<Customer>> GetCustomerByIdAsync(int id, CancellationToken cancellationToken)
     {
         var customer = await _customerRepository.GetByIdAsync(id, cancellationToken);
         return customer is null
@@ -102,11 +102,11 @@ public sealed class CustomerService(ICustomerRepository customerRepository, IEnu
         return Result<Customer>.Success(customer);
     }
 
-    public async Task<Result<bool>> DeleteCustomerAsync(Guid id, CancellationToken cancellationToken)
+    public async Task<Result<bool>> DeleteCustomerAsync(int id, CancellationToken cancellationToken)
     {
-        if (id == Guid.Empty)
+        if (id <= 0)
         {
-            throw new ArgumentException("Customer ID cannot be empty.", nameof(id));
+            throw new ArgumentOutOfRangeException(nameof(id), id, "Customer ID must be a positive number.");
         }
 
         bool isDeleted = await _customerRepository.DeleteAsync(id, cancellationToken);

@@ -9,7 +9,7 @@ public sealed class CustomerExistsFilter(ICustomerRepository repository) : IAsyn
 
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
-        if (context.ActionArguments.TryGetValue("id", out var idObj) && idObj is Guid id)
+        if (context.ActionArguments.TryGetValue("id", out var idObj) && idObj is int id)
         {
             var customer = await _repository.GetByIdAsync(id, context.HttpContext.RequestAborted);
             if (customer is null)

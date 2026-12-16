@@ -12,7 +12,7 @@ public static class MiniCrmServiceCollectionExtensions
         services.AddSingleton<InMemoryStore>(); // register InMemoryStore as a Singleton
         services.TryAddEnumerable(ServiceDescriptor.Scoped<ICustomerValidator, NameRequiredValidator>()); // register ICustomerValidator with its implementation
         services.TryAddEnumerable(ServiceDescriptor.Scoped<ICustomerValidator, EmailFormatValidator>()); // register ICustomerValidator with its implementation
-        services.TryAddScoped<ICustomerRepository, InMemoryCustomerRepository>(); // register ICustomerRepository with its implementation
+        // ICustomerRepository → EfCustomerRepository, đăng ký trong AddMiniCrmInfrastructure
         services.TryAddScoped<ICustomerService, CustomerService>(); // register ICustomerService with its implementation
 
         return services;

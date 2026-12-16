@@ -7,7 +7,7 @@ namespace MiniCrm.Domain.Validation;
 
 public class CustomerRequest
 {
-    public Guid Id { get; init; }
+    public int Id { get; init; }
 
     [Required(ErrorMessage = "Customer name is required.")]
     [StringLength(100, ErrorMessage = "Customer name cannot exceed 100 characters.")]

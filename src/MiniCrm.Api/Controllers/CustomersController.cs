@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using MiniCrm.Api.Contracts;
 using MiniCrm.Domain.Abstractions;
+using MiniCrm.Domain.Validation;
+using MiniCrm.Domain.Common;
 using MiniCrm.Domain.Entities;
+using MiniCrm.Infrastructure;
 
 namespace MiniCrm.Api.Controllers;
 
@@ -18,9 +21,9 @@ public sealed class CustomersController(ICustomerRepository repository) : Contro
     }
 
     // GET api/customers/5 → 200 | 404
-    [HttpGet("{id:guid}")]
-    [ServiceFilter<CustomerExistsFilter>] // Apply the CustomerExistsFilter to this action
-    public async Task<ActionResult<CustomerResponse>> GetById(Guid id, CancellationToken ct)
+    [HttpGet("{id:int}")]
+    //[ServiceFilter<CustomerExistsFilter>] // Apply the CustomerExistsFilter to this action
+    public async Task<ActionResult<CustomerResponse>> GetById(int id, CancellationToken ct)
     {
         var customer = await repository.GetByIdAsync(id, ct);
         if (customer is null)
@@ -43,26 +46,55 @@ public sealed class CustomersController(ICustomerRepository repository) : Contro
     }
 
     // PUT api/customers/5 → 204 | 404 | 400
-    [HttpPut("{id:guid}")]
-    public async Task<IActionResult> Update(Guid id, UpdateCustomerRequest request, CancellationToken ct)
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, UpdateCustomerRequest request, [FromServices] CustomerCommands commands, CancellationToken ct)
     {
-        var existing = await repository.GetByIdAsync(id, ct);
-        if (existing is null)
-            return NotFound();
+        var result = await commands.UpdateAsync(id, request.Name, request.Email, request.RowVersion, ct);
+        if (result.IsSuccess)
+            return Ok(CustomerMappings.ToResponse(result.Value));
 
-        // Nếu Customer là record: dùng `with`. Nếu là class có setter: gán trực tiếp.
-        existing.Name = request.Name;
-        existing.Email = request.Email;
-        existing.IsActive = request.IsActive;
-        existing.UpdatedAt = DateTimeOffset.UtcNow;
+        return result.Error is { } error
+            ? ToProblem(error)
+            : ToValidationProblem(result.Errors);
+        // var existing = await repository.GetByIdAsync(id, ct);
+        // if (existing is null)
+        //     return NotFound();
 
-        await repository.UpdateAsync(existing, ct);
+        // // Nếu Customer là record: dùng `with`. Nếu là class có setter: gán trực tiếp.
+        // existing.Name = request.Name;
+        // existing.Email = request.Email;
+        // existing.IsActive = request.IsActive;
+        // existing.UpdatedAt = DateTimeOffset.UtcNow;
 
-        return NoContent();
+        // await repository.UpdateAsync(existing, ct);
+
+        // return NoContent();
     }
 
     // DELETE api/customers/5 → 204 | 404
-    [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
         => await repository.DeleteAsync(id, ct) ? NoContent() : NotFound();
+    
+    private ObjectResult ToProblem(Error error) => error.Type switch
+    {
+        ErrorType.NotFound => Problem(statusCode: StatusCodes.Status404NotFound, title: error.Message),
+        ErrorType.Conflict => Problem(statusCode: StatusCodes.Status409Conflict, title: error.Message, detail: "Retry the operation with the latest data."),
+        _ => Problem(statusCode: StatusCodes.Status400BadRequest, title: error.Message)
+    };
+
+    private ActionResult ToValidationProblem(IReadOnlyList<ValidationError> errors)
+    {
+        foreach (var e in errors)
+            ModelState.AddModelError(e.Field, e.Message);
+        return ValidationProblem(ModelState);
+    }
+
+    [HttpPost("{id:int}/merge-into/{targetId:int}")]
+    public async Task<IActionResult> Merge(int id, int targetId, [FromServices] CustomerCommands commands, CancellationToken ct)
+    {
+        var result = await commands.MergeAsync(id, targetId, ct);
+        return Ok(new { moved = result.Value });
+    }
+
 }

@@ -37,7 +37,7 @@ public class Worker(IServiceScopeFactory serviceScopeFactory, INotificationSende
                 
                 if (!addResult.IsSuccess)
                 {
-                    Log.LogCustomerAddFailed(logger, addResult.Errors.FirstOrDefault()?.Field == nameof(Customer.Id) ? Guid.Empty : Guid.NewGuid()); // log the failure to add customer
+                    Log.LogCustomerAddFailed(logger, 0); // log the failure to add customer
                     //logger.LogWarning("Failed to add customer: {Errors}", addResult.Errors.Select(e => $"{e.Field}: {e.Message}").ToArray()); // log the validation errors
                 }
                 else if (addResult is Result<Customer> successResult)

@@ -9,7 +9,7 @@ public class CustomerRepositoryTest
     public async Task AddCustomer_ThenGetById_ReturnsCustomer()
     {
         var repository = new InMemoryCustomerRepository(new InMemoryStore());
-        var customer = new Customer { Id = Guid.NewGuid(), Name = "Test Customer", Email = "test@example.com" };
+        var customer = new Customer { Name = "Test Customer", Email = "test@example.com" };
 
         await repository.AddAsync(customer, CancellationToken.None);
 
@@ -21,14 +21,14 @@ public class CustomerRepositoryTest
     {
         var repository = new InMemoryCustomerRepository(new InMemoryStore());
 
-        Assert.Null(await repository.GetByIdAsync(Guid.NewGuid(), CancellationToken.None));
+        Assert.Null(await repository.GetByIdAsync(999, CancellationToken.None));
     }
 
     [Fact]
     public async Task ModifyingListReturnedByGetAll_DoesNotAffectRepositoryStore()
     {
         var repository = new InMemoryCustomerRepository(new InMemoryStore());
-        var customer = new Customer { Id = Guid.NewGuid(), Name = "Test Customer", Email = "test@example.com" };
+        var customer = new Customer { Name = "Test Customer", Email = "test@example.com" };
         await repository.AddAsync(customer, CancellationToken.None);
 
         var customers = await repository.GetAllAsync(CancellationToken.None);
@@ -40,9 +40,9 @@ public class CustomerRepositoryTest
     public async Task UpdateExistingCustomer_ReplacesCustomer()
     {
         var repository = new InMemoryCustomerRepository(new InMemoryStore());
-        var customer = new Customer { Id = Guid.NewGuid(), Name = "Test Customer", Email = "test@example.com" };
+        var customer = new Customer { Name = "Test Customer", Email = "test@example.com" };
+        await repository.AddAsync(customer, CancellationToken.None); // repository cấp customer.Id
         var updatedCustomer = new Customer { Id = customer.Id, Name = "Updated Customer", Email = "updated@example.com" };
-        await repository.AddAsync(customer, CancellationToken.None);
 
         Assert.True(await repository.UpdateAsync(updatedCustomer, CancellationToken.None));
         Assert.Same(updatedCustomer, await repository.GetByIdAsync(customer.Id, CancellationToken.None));
@@ -52,7 +52,7 @@ public class CustomerRepositoryTest
     public async Task UpdateNonExistingCustomer_ReturnsFalse()
     {
         var repository = new InMemoryCustomerRepository(new InMemoryStore());
-        var customer = new Customer { Id = Guid.NewGuid(), Name = "Test Customer", Email = "test@example.com" };
+        var customer = new Customer { Name = "Test Customer", Email = "test@example.com" };
 
         Assert.False(await repository.UpdateAsync(customer, CancellationToken.None));
     }
@@ -61,7 +61,7 @@ public class CustomerRepositoryTest
     public async Task DeleteExistingCustomer_RemovesCustomer()
     {
         var repository = new InMemoryCustomerRepository(new InMemoryStore());
-        var customer = new Customer { Id = Guid.NewGuid(), Name = "Test Customer", Email = "test@example.com" };
+        var customer = new Customer { Name = "Test Customer", Email = "test@example.com" };
         await repository.AddAsync(customer, CancellationToken.None);
 
         Assert.True(await repository.DeleteAsync(customer.Id, CancellationToken.None));
@@ -73,7 +73,7 @@ public class CustomerRepositoryTest
     {
         var repository = new InMemoryCustomerRepository(new InMemoryStore());
 
-        Assert.False(await repository.DeleteAsync(Guid.NewGuid(), CancellationToken.None));
+        Assert.False(await repository.DeleteAsync(999, CancellationToken.None));
     }
 
 

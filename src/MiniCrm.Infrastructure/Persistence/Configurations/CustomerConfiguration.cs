@@ -15,7 +15,7 @@ internal sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
 
         builder.Property(c => c.CreatedAt);
         builder.Property(c => c.UpdatedAt);
-        builder.Property(c => c.RowVersion).IsRowVersion();
+        builder.Property(c => c.RowVersion).IsRowVersion(); // concurrency token for optimistic concurrency control
 
         // Configure the relationship between Customer and Contact 
         // 1-to-many that don't need navigational properties in the entities
@@ -33,7 +33,7 @@ internal sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.HasData(
             new Customer
             {
-                Id = Guid.Parse("11111111-1111-1111-1111-111111111111"),
+                Id = 1,
                 Name = "Acme Corp",
                 Email = "contact@acme.test",
                 IsActive = true,

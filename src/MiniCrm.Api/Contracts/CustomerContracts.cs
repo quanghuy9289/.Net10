@@ -13,9 +13,6 @@ public sealed record CreateCustomerRequest
     [Required, EmailAddress]
     public string Email {get; init;} = string.Empty;
 
-    [Required, StringLength(20)]
-    public string Phone {get; init;} = string.Empty;
-
     [JsonConverter(typeof(DayMonthYearDateOnlyConverter))]
     public DateOnly? FirstContactedAt {get; init;} = null;
 }
@@ -23,31 +20,28 @@ public sealed record CreateCustomerRequest
 
 public sealed record UpdateCustomerRequest
 {
-    [Required, StringLength(200)]
+    [Required, MaxLength(200)]
     public string Name {get; init;} = string.Empty;
 
     [Required, EmailAddress]
     public string Email {get; init;} = string.Empty;
 
-    [Required, StringLength(20)]
-    public string Phone {get; init;} = string.Empty;
-
-    [JsonConverter(typeof(DayMonthYearDateOnlyConverter))]
-    public DateOnly? FirstContactedAt {get; init;} = null;
-
     public bool IsActive {get; init;}
+    [Required]
+    public byte[] RowVersion {get; init;} = [];
+
+    
 }
 
 public sealed record CustomerResponse
 {
-    public required Guid Id {get; init;} = Guid.CreateVersion7();
+    public required int Id {get; init;}
     public required string Name {get; init;} = string.Empty;
     public required string Email {get; init;} = string.Empty;
     public required bool IsActive {get; init;}
     public required DateTimeOffset CreatedAt {get; init;} = DateTimeOffset.UtcNow;
-    
-    [JsonConverter(typeof(DayMonthYearDateOnlyConverter))]
-    public DateOnly? FirstContactedAt {get; init;} = null;
+    public DateTimeOffset? UpdatedAt {get; init;} = null;
+    public byte[] RowVersion {get; init;} = [];
 }
 
 public static class CustomerMappings
@@ -59,6 +53,8 @@ public static class CustomerMappings
         Email = c.Email,
         IsActive = c.IsActive,
         CreatedAt = c.CreatedAt,
+        UpdatedAt = c.UpdatedAt,
+        RowVersion = c.RowVersion
     };
 
     public static Customer ToDomain(this CreateCustomerRequest request) => new ()
@@ -76,7 +72,7 @@ public static class CustomerMappings
     };
 }
 
-public sealed record ContactResponse(Guid Id, Guid CustomerId, ContactType Type, string Value);
+public sealed record ContactResponse(int Id, int CustomerId, ContactType Type, string Value);
 
 public static class ContactMappings
 {

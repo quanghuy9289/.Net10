@@ -3,12 +3,12 @@ using MiniCrm.Api.Contracts;
 using MiniCrm.Domain.Abstractions;
 
 [ApiController]
-[Route("api/customers/{customerId:guid}/contacts")]
+[Route("api/customers/{customerId:int}/contacts")]
 public sealed class ContactsController(ICustomerRepository repository) : ControllerBase
 {
     // GET api/customers/5/contacts
     [HttpGet]
-    public async Task<ActionResult<List<ContactResponse>>> GetAll(Guid customerId, CancellationToken ct)
+    public async Task<ActionResult<List<ContactResponse>>> GetAll(int customerId, CancellationToken ct)
     {
         var customer = await repository.GetByIdAsync(customerId, ct);
         if (customer is null)
@@ -20,8 +20,8 @@ public sealed class ContactsController(ICustomerRepository repository) : Control
     }
 
     // GET api/customers/5/contacts/12
-    [HttpGet("{contactId:guid}")]
-    public async Task<ActionResult<ContactResponse>> GetById(Guid customerId, Guid contactId, CancellationToken ct)
+    [HttpGet("{contactId:int}")]
+    public async Task<ActionResult<ContactResponse>> GetById(int customerId, int contactId, CancellationToken ct)
     {
         var customer = await repository.GetByIdAsync(customerId, ct);
         if (customer is null)

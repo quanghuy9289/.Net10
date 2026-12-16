@@ -10,7 +10,7 @@ static void SoSanh(string label, object a, object b)
     Console.WriteLine($"  ToString(a)        : {a}");
 }
 
-var customer1 = new CustomerRecord(Guid.NewGuid(), "John Doe", "john.doe@example.com", DateTime.UtcNow, true, Contacts: [new Contact { Id = new Guid(), Value = "contact1@example.com", Type = ContactType.Email }]);
+var customer1 = new CustomerRecord(1, "John Doe", "john.doe@example.com", DateTime.UtcNow, true, Contacts: [new Contact { Id = 1, Value = "contact1@example.com", Type = ContactType.Email }]);
 var customer2 = new CustomerRecord(customer1.Id, "John Doe", "john.doe@example.com", customer1.CreatedAt, customer1.IsActive, Contacts: customer1.Contacts);
 
 SoSanh("record", customer1, customer2);

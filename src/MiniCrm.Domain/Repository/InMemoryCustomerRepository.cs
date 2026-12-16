@@ -9,21 +9,27 @@ namespace MiniCrm.Domain.Repository;
 public sealed class InMemoryCustomerRepository : ICustomerRepository
 {
     public Guid InstanceId { get; } = Guid.NewGuid(); // unique identifier for this instance of the repository
-    private readonly ConcurrentDictionary<Guid, Customer> _customers = new();
+    private readonly InMemoryStore _store;
+    private readonly ConcurrentDictionary<int, Customer> _customers;
 
     public InMemoryCustomerRepository(InMemoryStore store)
     {
         // Initialize the customer store
+        _store = store;
         _customers = store.GetStore<Customer>();
     }
 
-    public Task<Customer?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+    public Task<Customer?> GetByIdAsync(int id, CancellationToken cancellationToken)
     {
         return Task.FromResult(_customers.TryGetValue(id, out var customer) ? customer : null);
     }
 
     public Task<bool> AddAsync(Customer customer, CancellationToken cancellationToken)
     {
+        if (customer.Id == 0)
+        {
+            customer.Id = _store.NextCustomerId(); // giống IDENTITY: chưa có Id thì cấp số mới
+        }
         return Task.FromResult(_customers.TryAdd(customer.Id, customer));
     }
 
@@ -36,7 +42,7 @@ public sealed class InMemoryCustomerRepository : ICustomerRepository
         return Task.FromResult(_customers.TryUpdate(customer.Id, customer, existing));
     }
 
-    public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken)
+    public Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
     {
         return Task.FromResult(_customers.TryRemove(id, out _));
     }

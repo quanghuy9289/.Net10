@@ -31,7 +31,6 @@ public sealed class DevQueriesController(
         {
             var customer = new Customer
             {
-                Id = Guid.NewGuid(),
                 Name = $"Customer {i}",
                 Email = $"c{i}@{(i % 10 == 0 ? "vip" : "mail")}.com",
                 IsActive = i % 3 != 0,
@@ -79,7 +78,7 @@ public sealed class DevQueriesController(
     }
 
     public sealed record CustomerSummaryDto(
-        Guid Id, 
+        int Id,
         string Name, 
         int ContactCount,
         string?LatestNote);

@@ -10,9 +10,9 @@ public sealed class SeedCustomer(IServiceScopeFactory serviceScopeFactory, ILogg
     {
         var customers = new List<Customer>
         {
-            new Customer { Id = Guid.NewGuid(), Name = "John Doe", Email = "test@example.com" },
-            new Customer { Id = Guid.NewGuid(), Name = "Jane Smith", Email = "smith@gmail.com" },
-            new Customer { Id = Guid.NewGuid(), Name = "Alice Johnson", Email = "john-1@gmail.com" }
+            new Customer { Name = "John Doe", Email = "test@example.com" },
+            new Customer { Name = "Jane Smith", Email = "smith@gmail.com" },
+            new Customer { Name = "Alice Johnson", Email = "john-1@gmail.com" }
         };
 
         _logger.LogInformation("Seeding customers..."); // log that we are seeding customers
