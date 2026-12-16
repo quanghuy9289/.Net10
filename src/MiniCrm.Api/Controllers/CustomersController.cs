@@ -64,7 +64,7 @@ public sealed class CustomersController(ICustomerRepository repository) : Contro
         // existing.Name = request.Name;
         // existing.Email = request.Email;
         // existing.IsActive = request.IsActive;
-        // existing.UpdatedAt = DateTimeOffset.UtcNow;
+        // existing.UpdatedAt = DateTime.UtcNow;
 
         // await repository.UpdateAsync(existing, ct);
 

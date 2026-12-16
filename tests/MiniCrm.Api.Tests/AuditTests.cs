@@ -44,6 +44,8 @@ public sealed class AuditTests(MiniCrmApiFactory factory)
             var c = await db.Customers.AsNoTracking().SingleAsync(x => x.Id == id, Ct);
             Assert.Equal(t0.UtcDateTime, c.CreatedAt);
             Assert.Equal(t0.AddHours(2).UtcDateTime, c.UpdatedAt);
+            Assert.Equal(DateTimeKind.Utc, c.CreatedAt.Kind); // UtcDateTimeConverter gắn lại Kind khi đọc
+            Assert.Equal(DateTimeKind.Utc, c.UpdatedAt!.Value.Kind);
         }
     }
 }

@@ -37,7 +37,7 @@ internal sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
                 Name = "Acme Corp",
                 Email = "contact@acme.test",
                 IsActive = true,
-                CreatedAt = new DateTimeOffset(new DateTime(2026, 11, 21, 10, 41, 49, 905, DateTimeKind.Unspecified).AddTicks(9413), new TimeSpan(0, 0, 0, 0, 0))
+                CreatedAt = new DateTime(2026, 11, 21, 10, 41, 49, DateTimeKind.Utc)
             }
         );
     }

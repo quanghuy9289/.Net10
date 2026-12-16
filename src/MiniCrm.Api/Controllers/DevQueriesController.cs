@@ -53,7 +53,7 @@ public sealed class DevQueriesController(
                     CustomerId = customer.Id,
                     AuthorId = $"Author {k}",
                     Content = $"Note {k} for Customer {i}",
-                    CreatedAt = DateTimeOffset.UtcNow.AddDays(-k)
+                    CreatedAt = DateTime.UtcNow.AddDays(-k)
                 });
             }
 

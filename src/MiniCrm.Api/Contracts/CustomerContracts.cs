@@ -39,8 +39,8 @@ public sealed record CustomerResponse
     public required string Name {get; init;} = string.Empty;
     public required string Email {get; init;} = string.Empty;
     public required bool IsActive {get; init;}
-    public required DateTimeOffset CreatedAt {get; init;} = DateTimeOffset.UtcNow;
-    public DateTimeOffset? UpdatedAt {get; init;} = null;
+    public required DateTime CreatedAt {get; init;} = DateTime.UtcNow;
+    public DateTime? UpdatedAt {get; init;} = null;
     public byte[] RowVersion {get; init;} = [];
 }
 
@@ -68,7 +68,7 @@ public static class CustomerMappings
         Name = request.Name,
         Email = request.Email,
         IsActive = request.IsActive,
-        UpdatedAt = DateTimeOffset.UtcNow,
+        UpdatedAt = DateTime.UtcNow,
     };
 }
 

@@ -87,7 +87,7 @@ public sealed class CustomerService(ICustomerRepository customerRepository, IEnu
             Name = request.Name,
             Email = request.Email,
             CreatedAt = existingCustomer.Value.CreatedAt,
-            UpdatedAt = DateTimeOffset.UtcNow,
+            UpdatedAt = DateTime.UtcNow,
             IsActive = existingCustomer.Value.IsActive,
         };
 

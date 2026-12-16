@@ -35,14 +35,14 @@ public sealed class AuditInterceptor(TimeProvider time) : SaveChangesInterceptor
             switch (entry.State)
             {
                 case EntityState.Added:
-                    entry.Property(nameof(IAuditable.CreatedAt)).CurrentValue = new DateTimeOffset(now);
-                    entry.Property(nameof(IAuditable.UpdatedAt)).CurrentValue = new DateTimeOffset(now);
+                    entry.Property(nameof(IAuditable.CreatedAt)).CurrentValue = now;
+                    entry.Property(nameof(IAuditable.UpdatedAt)).CurrentValue = now;
                     break;
 
                 case EntityState.Modified:
                     // Chặn bẫy db.Update(...) ghi đè CreatedAt thành default
                     entry.Property(nameof(IAuditable.CreatedAt)).IsModified = false;
-                    entry.Property(nameof(IAuditable.UpdatedAt)).CurrentValue = new DateTimeOffset(now);
+                    entry.Property(nameof(IAuditable.UpdatedAt)).CurrentValue = now;
                     break;
             }
         }
