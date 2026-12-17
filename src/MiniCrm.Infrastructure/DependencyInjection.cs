@@ -23,7 +23,11 @@ public static class DependencyInjection
         
         services.AddDbContext<MiniCrmDbContext>((sp, options) =>
         {
-            options.UseSqlServer(connectionString, sqlOptions => sqlOptions.EnableRetryOnFailure());
+            options.UseSqlServer(connectionString, sqlOptions => sqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 5,
+                maxRetryDelay: TimeSpan.FromSeconds(10),
+                errorNumbersToAdd: null
+            ));
             options.AddInterceptors(sp.GetRequiredService<AuditInterceptor>());
             
             if (sp.GetRequiredService<IHostEnvironment>().IsDevelopment())

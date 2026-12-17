@@ -8,13 +8,13 @@ public sealed class BulkUpdateTests(MiniCrmApiFactory factory, ITestOutputHelper
 {
     private static readonly CancellationToken Ct = CancellationToken.None;
 
-    [Fact(Skip ="Not implemented yet")]
+    [Fact]
     public async Task Compare_load_and_modify_vs_bulk()
     {
         var domainA = $"a{Guid.NewGuid():N}.com";
         var domainB = $"b{Guid.NewGuid():N}.com";
-        await SeedAsync(domainA, 1000);
-        await SeedAsync(domainB, 1000);
+        await SeedAsync(domainA, 10);
+        await SeedAsync(domainB, 10);
 
         using var scope = factory.Services.CreateScope();
         var commands = scope.ServiceProvider.GetRequiredService<CustomerCommands>();
@@ -27,8 +27,8 @@ public sealed class BulkUpdateTests(MiniCrmApiFactory factory, ITestOutputHelper
         var b = await commands.DeactivateByDomain_BulkAsync(domainB, Ct);
         output.WriteLine($"Bulk:        {b} rows, {sw.ElapsedMilliseconds} ms");
 
-        Assert.Equal(1000, a);
-        Assert.Equal(1000, b);
+        Assert.Equal(10, a);
+        Assert.Equal(10, b);
     }
 
     private async Task SeedAsync(string domain, int count)

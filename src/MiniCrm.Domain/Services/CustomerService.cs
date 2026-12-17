@@ -16,7 +16,7 @@ public sealed class CustomerService(ICustomerRepository customerRepository, IEnu
     {
         var customer = await _customerRepository.GetByIdAsync(id, cancellationToken);
         return customer is null
-            ? Result<Customer>.Failure([new ValidationError(nameof(Customer.Id), "Customer not found.")])
+            ? Result<Customer>.Failure(CustomerErrors.NotFound(id))
             : Result<Customer>.Success(customer);
     }
 
@@ -50,7 +50,7 @@ public sealed class CustomerService(ICustomerRepository customerRepository, IEnu
         if (!isAdded)
         {
             logger.LogWarning("Failed to add customer: {CustomerId}", customer.Id);
-            return Result<Customer>.Failure([new ValidationError(nameof(Customer.Id), "Customer already exists.")]);
+            return Result<Customer>.Failure(CustomerErrors.AlreadyExists(customer.Id));
         }
 
         return Result<Customer>.Success(customer);
@@ -76,9 +76,9 @@ public sealed class CustomerService(ICustomerRepository customerRepository, IEnu
         }
 
         var existingCustomer = await GetCustomerByIdAsync(request.Id, cancellationToken);
-        if (!existingCustomer.IsSuccess || existingCustomer.Value is null)
+        if (existingCustomer.IsFailure)
         {
-            return Result<Customer>.Failure([new ValidationError(nameof(Customer.Id), "Customer not found.")]);
+            return existingCustomer; // giữ nguyên lỗi NotFound
         }
 
         var customer = new Customer
@@ -96,7 +96,7 @@ public sealed class CustomerService(ICustomerRepository customerRepository, IEnu
         var isUpdated = await _customerRepository.UpdateAsync(customer, cancellationToken);
         if (!isUpdated)
         {
-            return Result<Customer>.Failure([new ValidationError(nameof(Customer.Id), "Customer not found.")]);
+            return Result<Customer>.Failure(CustomerErrors.NotFound(customer.Id));
         }
 
         return Result<Customer>.Success(customer);
@@ -112,7 +112,7 @@ public sealed class CustomerService(ICustomerRepository customerRepository, IEnu
         bool isDeleted = await _customerRepository.DeleteAsync(id, cancellationToken);
         if (!isDeleted)
         {
-            return Result<bool>.Failure([new ValidationError(nameof(Customer.Id), "Customer not found.")]);
+            return Result<bool>.Failure(CustomerErrors.NotFound(id));
         }
 
         return Result<bool>.Success(true);

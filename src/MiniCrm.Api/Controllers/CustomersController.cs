@@ -50,12 +50,9 @@ public sealed class CustomersController(ICustomerRepository repository) : Contro
     public async Task<IActionResult> Update(int id, UpdateCustomerRequest request, [FromServices] CustomerCommands commands, CancellationToken ct)
     {
         var result = await commands.UpdateAsync(id, request.Name, request.Email, request.RowVersion, ct);
-        if (result.IsSuccess)
-            return Ok(CustomerMappings.ToResponse(result.Value));
-
-        return result.Error is { } error
-            ? ToProblem(error)
-            : ToValidationProblem(result.Errors);
+        return result.IsSuccess
+            ? Ok(CustomerMappings.ToResponse(result.Value))
+            : ToFailure(result);
         // var existing = await repository.GetByIdAsync(id, ct);
         // if (existing is null)
         //     return NotFound();
@@ -76,6 +73,18 @@ public sealed class CustomersController(ICustomerRepository repository) : Contro
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
         => await repository.DeleteAsync(id, ct) ? NoContent() : NotFound();
     
+    // Mọi thất bại đều có Error; lỗi validation theo field (Errors) → ValidationProblem 400,
+    // còn lại map theo Error.Type (vd. MergeIntoSelf: Validation nhưng không có field → Problem 400)
+    private ActionResult ToFailure<T>(Result<T> result) where T : notnull
+    {
+        if (result.IsSuccess)
+            throw new InvalidOperationException("ToFailure called with a successful result.");
+
+        return result.Error.Type == ErrorType.Validation && result.Errors.Count > 0
+            ? ToValidationProblem(result.Errors)
+            : ToProblem(result.Error);
+    }
+
     private ObjectResult ToProblem(Error error) => error.Type switch
     {
         ErrorType.NotFound => Problem(statusCode: StatusCodes.Status404NotFound, title: error.Message),
@@ -94,7 +103,22 @@ public sealed class CustomersController(ICustomerRepository repository) : Contro
     public async Task<IActionResult> Merge(int id, int targetId, [FromServices] CustomerCommands commands, CancellationToken ct)
     {
         var result = await commands.MergeAsync(id, targetId, ct);
-        return Ok(new { moved = result.Value });
+        return result.IsSuccess
+            ? Ok(new { moved = result.Value })
+            : ToFailure(result); // trước đây đọc Value khi thất bại → InvalidOperationException → 500
     }
 
+    [HttpPost("deactivate-by-domain-A/{domain}")]
+    public async Task<IActionResult> DeactivateByDomainA(string domain, [FromServices] CustomerCommands commands, CancellationToken ct)
+    {
+        var result = await commands.DeactivateByDomain_LoadAndModifyAsync(domain, ct);
+        return Ok(new { deactivated = result });
+    }
+
+    [HttpPost("deactivate-by-domain-B/{domain}")]
+    public async Task<IActionResult> DeactivateByDomainB(string domain, [FromServices] CustomerCommands commands, CancellationToken ct)
+    {
+        var result = await commands.DeactivateByDomain_BulkAsync(domain, ct);
+        return Ok(new { deactivated = result });
+    }
 }

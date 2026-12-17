@@ -64,12 +64,15 @@ public sealed class CustomerCommands(MiniCrmDbContext db, TimeProvider time)
                 .ExecuteUpdateAsync(s => s.SetProperty(x => x.CustomerId, targetId), ct);
 
             source.Deactivate();
-            await db.SaveChangesAsync(ct);
+            // false → giữ state Modified trong tracker, nếu commit lỗi thì rollback → UpdatedAt vẫn được set lại khi re-activate           
+            await db.SaveChangesAsync(acceptAllChangesOnSuccess: false, cancellationToken: ct);
 
             // THÍ NGHIỆM: bỏ comment → kiểm tra DB, contact phải VẪN thuộc source
             // throw new InvalidOperationException("Giả lập lỗi trước commit");
 
             await tx.CommitAsync(ct);
+            db.ChangeTracker.AcceptAllChanges(); // vì SaveChangesAsync(acceptAllChangesOnSuccess: false) → state vẫn Modified, nếu không AcceptAllChanges thì tracker vẫn giữ state Modified → UpdatedAt sẽ bị set lại khi re-activate
+
             return Result<int>.Success(movedContacts + movedNotes);
         });
     }
@@ -97,7 +100,7 @@ public sealed class CustomerCommands(MiniCrmDbContext db, TimeProvider time)
         return db.Customers
             .Where(c => c.IsActive && c.Email.EndsWith(suffix))
             .ExecuteUpdateAsync(s => s
-                .SetProperty(c => c.IsActive, false)
-                .SetProperty(c => c.UpdatedAt, now), ct);
+                .SetProperty(c => c.IsActive, false), ct);
+                //.SetProperty(c => c.UpdatedAt, now), ct);
     }
 }
