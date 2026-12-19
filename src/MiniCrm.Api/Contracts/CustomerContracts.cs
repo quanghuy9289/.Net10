@@ -78,3 +78,10 @@ public static class ContactMappings
 {
     public static ContactResponse ToResponse(this Contact c) => new (c.Id, c.CustomerId, c.Type, c.Value);
 }
+
+internal class CustomerPerMonthResponse
+{
+    public int Year { get; set; }
+    public int Month { get; set; }
+    public int Count { get; set; }
+}

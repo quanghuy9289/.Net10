@@ -22,6 +22,7 @@ Hiện tại: Tuần 2, Ngày 6
 - Ngày 17 — Migrations
 - Ngày 18 — Query: những chỗ EF6 và EF Core khác nhau nhất
 - Ngày 19 — Change tracking, transaction, concurrency
+- Ngày 20 — Database-first & cắm EF Core vào API
 
 ## Câu hỏi còn treo
 (những chỗ chưa hiểu, chưa giải quyết)
@@ -158,7 +159,8 @@ Middleware trong .NET 10 được nạp vào theo thứ tự `búp bê Nga` (A�
 | sql script | Script SQL viết tay gửi DBA | migrations script --idempotent hoặc bundle | Script được sinh từ code, chạy lại an toàn |
 | Lazy loading | EF 6 mặc định bật (EDMX) | EF Core mặc định tắt |EF Core phải tường minh load navigation property|
 | Gặp method C# không dịch được trong Where | Throw NotSupportedException ("LINQ to Entities does not recognize the method…") | Throw InvalidOperationException ("could not be translated") | EF Core 1.x – 2.x Âm thầm client-evaluate: kéo dữ liệu về rồi lọc trong RAM, chỉ log một warning |
-
+| EDMX | EF6 + EDMX, nguồn sự thật là file XML .edmx | EF Core bỏ hẳn tầng EDM, Nguồn sự thật chỉ còn một, là code | EF Core model compile được, merge được trên git (EDMX conflict là ác mộng), và refactor được bằng IDE |
+| Lazy loading | Lazy loading bật sẵn khi navigation virtual | Tắt mặc định. Phải cài package Proxies và opt-in | |
 
 
 ## C# hiện đại
@@ -199,3 +201,6 @@ Middleware trong .NET 10 được nạp vào theo thứ tự `búp bê Nga` (A�
 | --- | --- | --- |
 | Filter | Filter không làm gì khi body sai validation. Lý do là ModelStateInvalidFilter của [ApiController] có Order = -2000, chạy trước filter của bạn và short-circuit trả 400. Nếu bạn định dùng action filter để audit mọi request, bạn sẽ âm thầm mất các request lỗi validation |  |
 | Filter | nếu bạn đăng ký vừa global vừa attribute thì filter sẽ chạy hai lần | |
+| Không được nối LINQ sau EXEC | SQL Server không cho bọc một lời gọi stored procedure bên trong query khác, nên thêm bất kỳ operator nào cũng sinh ra SQL sai. Chỗ dễ dính nhất là .FirstOrDefaultAsync(): nó sinh SELECT TOP(1) ... FROM (EXEC ...) và nổ | Cách sửa là gọi AsEnumerable/AsAsyncEnumerable ngay sau FromSql để EF Core không cố compose, hoặc ToListAsync() trước rồi lọc trong bộ nhớ |
+| FromSql cần đủ mọi cột của entity, gồm cả RowVersion, CreatedAt | Thiếu một cột là exception. |Proc trả một phần cột thì dùng SqlQuery<T> |
+| SQL injection | FromSql($"... {x}") nhận FormattableString nên tự tạo parameter, an toàn. FromSqlRaw($"... {x}") thì nối chuỗi, compile vẫn qua và không có cảnh báo gì | |

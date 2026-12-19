@@ -56,4 +56,13 @@ public sealed class InMemoryCustomerRepository : ICustomerRepository
     {
         return Task.Delay(3000, cancellationToken).ContinueWith(_ => _customers.Count);
     }
+
+    public Task<List<Customer>> SearchAsync(string keyword, CancellationToken cancellationToken)
+    {
+        var results = _customers.Values
+            .Where(c => c.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        return Task.FromResult(results);
+    }
 }

@@ -56,4 +56,16 @@ public sealed class EfCustomerRepository(MiniCrmDbContext db) : ICustomerReposit
 
     public Task<int> CountAsync(CancellationToken cancellationToken)
         => db.Customers.CountAsync(cancellationToken);
+
+    // proc return entity
+    public Task<List<Customer>> SearchAsync(string keyword, CancellationToken cancellationToken)
+        => db.Customers
+            .FromSql($"EXEC dbo.usp_SearchCustomers @Keyword = {keyword}")
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+
+    public Task<List<CustomerPerMonthRow>> GetCustomersPerMonthAsync(CancellationToken cancellationToken)
+        => db.Database
+            .SqlQuery<CustomerPerMonthRow>($"EXEC dbo.usp_CustomersPerMonth")
+            .ToListAsync(cancellationToken);
 }

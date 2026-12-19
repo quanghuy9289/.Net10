@@ -121,4 +121,12 @@ public sealed class CustomersController(ICustomerRepository repository) : Contro
         var result = await commands.DeactivateByDomain_BulkAsync(domain, ct);
         return Ok(new { deactivated = result });
     }
+
+    [HttpGet("keyword={keyword}")]
+    public async Task<ActionResult<List<CustomerResponse>>> SearchCustomers(string keyword, CancellationToken ct)
+    {
+        var rows = await repository.SearchAsync(keyword, ct);
+
+        return Ok(rows.Select(c => c.ToResponse()).ToList());
+    }
 }

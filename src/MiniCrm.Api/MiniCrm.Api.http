@@ -62,3 +62,6 @@ POST {{baseUrl}}/api/customers/deactivate-by-domain-A/test.com
 
 ### 16. deactivate-by-domain-B
 POST {{baseUrl}}/api/customers/deactivate-by-domain-B/test.com
+
+#### 17. search by keyword
+GET {{baseUrl}}/api/customers/keyword=Acme
